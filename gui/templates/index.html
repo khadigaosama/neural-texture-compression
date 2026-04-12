@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Texture Compression</title>
+    <meta name="description" content="Neural Texture Compression Dashboard — compress, compare, and evaluate textures with deep learning.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ═══════════════ HEADER ═══════════════ -->
+    <header class="header" id="main-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon" id="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect x="2" y="2" width="10" height="10" rx="2" fill="url(#g1)" opacity="0.9"/>
+                        <rect x="16" y="2" width="10" height="10" rx="2" fill="url(#g1)" opacity="0.6"/>
+                        <rect x="2" y="16" width="10" height="10" rx="2" fill="url(#g1)" opacity="0.6"/>
+                        <rect x="16" y="16" width="10" height="10" rx="2" fill="url(#g1)" opacity="0.3"/>
+                        <defs>
+                            <linearGradient id="g1" x1="0" y1="0" x2="28" y2="28">
+                                <stop stop-color="#a78bfa"/>
+                                <stop offset="1" stop-color="#6366f1"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">NeuralTex<span class="accent">Compress</span></span>
+            </div>
+            <div class="header-status" id="header-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-label" id="status-label">Initializing…</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════ MAIN ═══════════════ -->
+    <main class="main">
+
+        <!-- ─── Model Info Bar ─── -->
+        <section class="info-bar glass" id="info-bar">
+            <div class="info-chip" id="chip-device"><span class="chip-label">Device</span><span class="chip-value" id="val-device">—</span></div>
+            <div class="info-chip" id="chip-bottleneck"><span class="chip-label">Bottleneck</span><span class="chip-value" id="val-bottleneck">—</span></div>
+            <div class="info-chip" id="chip-vae"><span class="chip-label">VAE</span><span class="chip-value" id="val-vae">—</span></div>
+            <div class="info-chip" id="chip-skip"><span class="chip-label">Skip Connections</span><span class="chip-value" id="val-skip">—</span></div>
+            <div class="info-chip" id="chip-attention"><span class="chip-label">Attention</span><span class="chip-value" id="val-attention">—</span></div>
+            <button class="btn btn-secondary btn-sm" id="btn-reload-model" title="Reload model">⟳ Reload</button>
+        </section>
+
+        <!-- ─── Upload Area ─── -->
+        <section class="upload-section" id="upload-section">
+            <div class="drop-zone glass" id="drop-zone">
+                <div class="drop-zone-inner">
+                    <div class="upload-icon" id="upload-icon">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                            <path d="M24 6 L24 30" stroke="url(#ug)" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M16 14 L24 6 L32 14" stroke="url(#ug)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M8 32 v6 a4 4 0 0 0 4 4 h24 a4 4 0 0 0 4-4 v-6" stroke="url(#ug)" stroke-width="3" stroke-linecap="round"/>
+                            <defs><linearGradient id="ug" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
+                        </svg>
+                    </div>
+                    <p class="drop-text">Drop a texture here or <label for="file-input" class="file-label">browse</label></p>
+                    <p class="drop-hint">PNG, JPG, BMP — any resolution</p>
+                    <input type="file" id="file-input" accept="image/*" hidden>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Loading Spinner ─── -->
+        <div class="loader-overlay" id="loader" style="display:none;">
+            <div class="spinner">
+                <div class="spinner-ring"></div>
+                <p class="spinner-text">Compressing…</p>
+            </div>
+        </div>
+
+        <!-- ─── Results ─── -->
+        <section class="results" id="results" style="display:none;">
+
+            <!-- Metric Cards -->
+            <div class="metrics-grid" id="metrics-grid">
+                <div class="metric-card glass" id="mc-psnr">
+                    <span class="metric-label">PSNR</span>
+                    <span class="metric-value" id="mv-psnr">—</span>
+                    <span class="metric-unit">dB</span>
+                    <div class="metric-bar"><div class="metric-fill" id="mf-psnr"></div></div>
+                </div>
+                <div class="metric-card glass" id="mc-ssim">
+                    <span class="metric-label">SSIM</span>
+                    <span class="metric-value" id="mv-ssim">—</span>
+                    <span class="metric-unit"></span>
+                    <div class="metric-bar"><div class="metric-fill accent-green" id="mf-ssim"></div></div>
+                </div>
+                <div class="metric-card glass" id="mc-ratio">
+                    <span class="metric-label">Compression</span>
+                    <span class="metric-value" id="mv-ratio">—</span>
+                    <span class="metric-unit">×</span>
+                    <div class="metric-bar"><div class="metric-fill accent-amber" id="mf-ratio"></div></div>
+                </div>
+                <div class="metric-card glass" id="mc-time">
+                    <span class="metric-label">Decode Time</span>
+                    <span class="metric-value" id="mv-time">—</span>
+                    <span class="metric-unit">ms</span>
+                    <div class="metric-bar"><div class="metric-fill accent-rose" id="mf-time"></div></div>
+                </div>
+            </div>
+
+            <!-- Size Comparison -->
+            <div class="size-bar glass" id="size-bar">
+                <div class="size-item">
+                    <span class="size-label">Original</span>
+                    <span class="size-value" id="sv-original">—</span>
+                </div>
+                <div class="size-arrow">→</div>
+                <div class="size-item neural-highlight">
+                    <span class="size-label">Neural Bottleneck</span>
+                    <span class="size-value" id="sv-neural">—</span>
+                </div>
+                <div class="size-arrow">vs</div>
+                <div class="size-item">
+                    <span class="size-label">JPEG (Q=<span id="sv-jpeg-q">—</span>)</span>
+                    <span class="size-value" id="sv-jpeg">—</span>
+                </div>
+            </div>
+
+            <!-- Comparison Viewer -->
+            <div class="comparison-section">
+                <div class="comparison-tabs" id="comparison-tabs">
+                    <button class="tab active" data-tab="side-by-side" id="tab-side">Side by Side</button>
+                    <button class="tab" data-tab="slider" id="tab-slider">Slider</button>
+                </div>
+
+                <!-- Side-by-side view -->
+                <div class="comparison-grid" id="view-side-by-side">
+                    <div class="img-panel glass" id="panel-original">
+                        <div class="panel-header">
+                            <span class="panel-title">Original</span>
+                            <span class="panel-badge original-badge">Source</span>
+                        </div>
+                        <div class="img-wrapper"><img id="img-original" alt="Original texture"></div>
+                    </div>
+                    <div class="img-panel glass" id="panel-neural">
+                        <div class="panel-header">
+                            <span class="panel-title">Neural</span>
+                            <span class="panel-badge neural-badge" id="badge-neural-psnr">—</span>
+                        </div>
+                        <div class="img-wrapper"><img id="img-neural" alt="Neural reconstruction"></div>
+                    </div>
+                    <div class="img-panel glass" id="panel-jpeg">
+                        <div class="panel-header">
+                            <span class="panel-title">JPEG</span>
+                            <span class="panel-badge jpeg-badge" id="badge-jpeg-psnr">—</span>
+                        </div>
+                        <div class="img-wrapper"><img id="img-jpeg" alt="JPEG reconstruction"></div>
+                    </div>
+                </div>
+
+                <!-- Slider view -->
+                <div class="slider-view" id="view-slider" style="display:none;">
+                    <div class="slider-container" id="slider-container">
+                        <img id="slider-img-left" class="slider-img" alt="Original">
+                        <div class="slider-overlay" id="slider-overlay">
+                            <img id="slider-img-right" class="slider-img" alt="Neural">
+                        </div>
+                        <div class="slider-handle" id="slider-handle">
+                            <div class="slider-line"></div>
+                            <div class="slider-grip">
+                                <span>◀ ▶</span>
+                            </div>
+                        </div>
+                        <div class="slider-label slider-label-left">Original</div>
+                        <div class="slider-label slider-label-right">Neural</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JPEG vs Neural comparison table -->
+            <div class="comparison-table glass" id="comparison-table">
+                <h3 class="table-title">Neural vs JPEG Comparison</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Neural (ours)</th>
+                            <th>JPEG</th>
+                            <th>Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PSNR ↑</td>
+                            <td id="tbl-n-psnr">—</td>
+                            <td id="tbl-j-psnr">—</td>
+                            <td id="tbl-w-psnr">—</td>
+                        </tr>
+                        <tr>
+                            <td>SSIM ↑</td>
+                            <td id="tbl-n-ssim">—</td>
+                            <td id="tbl-j-ssim">—</td>
+                            <td id="tbl-w-ssim">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Upload another -->
+            <div class="upload-another">
+                <button class="btn btn-primary" id="btn-upload-another">↑ Upload Another Texture</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="footer">
+        <p>Neural Texture Compression &middot; Convolutional Autoencoder &middot; PyTorch</p>
+    </footer>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual env ──
+.venv/
+venv/
+env/
+
+# ── IDE ──
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# ── Project artifacts (large / generated) ──
+checkpoints/
+runs/
+outputs/
+data/raw/
+data/processed/
+dtd/
+
+# ── Misc ──
+*.log
+.env
