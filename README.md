@@ -16,23 +16,29 @@ A deep learning system for compressing textures used in real-time rendering. Use
 
 ```bash
 # Clone
-git clone https://github.com/<your-username>/neural-texture-compression.git
+git clone https://github.com/khadigaosama/neural-texture-compression.git
 cd neural-texture-compression
 
 # Install
-pip install -r requirements.txt
+uv sync
+
+# Activate
+# For Linux and macOS:
+source .venv/bin/activate
+# For Windows:
+.venv\Scripts\activate
 
 # Generate training data (or use your own textures)
-python data/generate_procedural.py --num 500
+uv run data/generate_procedural.py --num 500
 
 # Train
-python run_train.py --data-dir data/processed/procedural --max-epochs 30
+uv run run_train.py --data-dir data/processed/procedural --max-epochs 30
 
 # Evaluate
-python run_eval.py --visualize
+uv run run_eval.py --visualize
 
 # Launch GUI
-python gui/app.py
+uv run gui/app.py
 # → open http://localhost:5050
 ```
 
@@ -62,7 +68,11 @@ python gui/app.py
 │   └── static/                   # CSS + JS
 ├── run_train.py                  # Training entry-point
 ├── run_eval.py                   # Evaluation entry-point
-└── requirements.txt
+├── CONTRIBUTORS.md
+├── LICENSE.md
+├── README.md
+├── pyproject.toml
+└── uv.lock
 ```
 
 ## Architecture
@@ -102,7 +112,3 @@ python run_train.py --data-dir dtd/images --max-epochs 30
 | Perceptual (VGG) | λ₂ = 0.1 | Texture sharpness via feature matching |
 | 1 - SSIM | λ₃ = 0.5 | Structural similarity |
 | KL Divergence | λ₄ = 0.0001 | VAE regularization (optional) |
-
-## License
-
-MIT
