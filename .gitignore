@@ -20,9 +20,9 @@ env/
 .DS_Store
 
 # ── Project artifacts (large / generated) ──
-checkpoints/
-runs/
-outputs/
+checkpoints*/
+runs*/
+outputs*/
 data/raw/
 data/processed/
 dtd/

@@ -95,13 +95,13 @@ Output (256×256×3)
 Place your texture images (PNG/JPG) in any folder and point the trainer at it:
 
 ```bash
-python run_train.py --data-dir path/to/your/textures --max-epochs 100
+uv run run_train.py --data-dir path/to/your/textures --max-epochs 100
 ```
 
 For the [DTD dataset](https://www.robots.ox.ac.uk/~vgg/data/dtd/) (5,640 textures):
 
 ```bash
-python run_train.py --data-dir dtd/images --max-epochs 30
+uv run run_train.py --data-dir dtd/images --max-epochs 30
 ```
 
 ## Loss Function
