@@ -13,7 +13,6 @@ import os
 import time
 
 import torch
-import torch.nn as nn
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 from torchvision.utils import make_grid
@@ -107,7 +106,9 @@ def _log_reconstructions(
 
     grid = make_grid(
         torch.cat([originals, reconstructed], dim=0),
-        nrow=8, normalize=False, padding=2,
+        nrow=8,
+        normalize=False,
+        padding=2,
     )
     writer.add_image("Reconstructions/top=orig_bottom=recon", grid, epoch)
 
@@ -150,7 +151,10 @@ def run_training(
     )
     optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode="min", patience=scheduler_patience, factor=scheduler_factor,
+        optimizer,
+        mode="min",
+        patience=scheduler_patience,
+        factor=scheduler_factor,
     )
 
     writer = SummaryWriter(log_dir=tensorboard_dir)
@@ -170,7 +174,12 @@ def run_training(
 
         # --- Train ---
         train_stats = train_one_epoch(
-            model, train_loader, criterion, optimizer, device, use_vae,
+            model,
+            train_loader,
+            criterion,
+            optimizer,
+            device,
+            use_vae,
         )
 
         # --- Validate ---
@@ -224,8 +233,10 @@ def run_training(
 
         # --- Early stopping ---
         if epochs_no_improve >= early_stop_patience:
-            print(f"\nEarly stopping at epoch {epoch} "
-                  f"(no improvement for {early_stop_patience} epochs).")
+            print(
+                f"\nEarly stopping at epoch {epoch} "
+                f"(no improvement for {early_stop_patience} epochs)."
+            )
             break
 
     writer.close()
